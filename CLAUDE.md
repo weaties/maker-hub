@@ -68,12 +68,12 @@ Their contribution rules (clean-room, draft-PR claims, `cargo xtask ci`) apply o
 - **Paid plans stay out of git.** JD's Garage plans live in `projects/plasma-cutter/plans/` (ignored). Never commit, paste or publish them or files derived from them.
 - **Upstream:** a SolidCraft bug or gap gets a minimal repro and a draft in `docs/upstream/`; file it only when DW says so.
 - Units are mm. Centre parts on the origin. Name every feature and body; user-facing sizes are parameters with comments.
-- SolidCraft is pre-1.0 (v0.30.1 here). After `tools/update-solidcraft.sh`, rebuild a known part and check its volumes are unchanged before trusting the new version.
+- SolidCraft is pre-1.0 (v0.43.0 here, on the solidcore kernel since 0.40). After `tools/update-solidcraft.sh`, rebuild a known part and check its volumes are unchanged before trusting the new version.
 
 ## Machines and software (fill in as the shop grows)
 - Printer: Bambu Lab X2D, 0.4 nozzle (Bambu Studio 2.07 installed; `tools/bambu/slice.py` slices headless). UltiMaker Cura also installed.
 - Shaper Origin: _TBD_ (generation; bits on hand: 1/4" & 1/8" assumed).
 - CNC plasma table: being built (JD's Garage Gen 2.0, 711 × 812 mm, ESP32). Not cutting yet; see `projects/plasma-cutter/README.md`.
-- SolidCraft desktop app: not installed (DMG from the GitHub releases). With it running, `solidcraft-cli mcp --connect` lets Claude drive the visible app.
+- SolidCraft desktop app: 0.43.0 in /Applications (DMG from the GitHub releases; keep it on the same version as the CLI, since a newer design format does not open in an older app). With it running, `solidcraft-cli mcp --connect` lets Claude drive the visible app.
 - Front Panel Designer 6.3.5 installed (`/Applications/FrontDesign.app`): runs the `.fpjs` scripts `tools/fpe/panel.py` writes.
 - People: Stefan (plasma table, built at his house; GitHub handle _TBD_), Clayton (owns a Shaper Origin), Kai (founder of Front Panel Express; introduced SolidCraft), George (prints his own project's parts on a Bambu Lab; came from Onshape).

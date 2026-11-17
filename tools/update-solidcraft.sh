@@ -18,7 +18,9 @@ gh release download "$TAG" -R "$REPO" -p "$ASSET" -p SHA256SUMS.txt -D "$tmp"
 ( cd "$tmp" && grep " $ASSET\$" SHA256SUMS.txt | shasum -a 256 -c - )
 unzip -q -o "$tmp/$ASSET" -d "$tmp/x"
 mkdir -p "$HUB/tools/bin"
-cp "$tmp"/x/*/solidcraft-cli "$tmp"/x/*/solvecraft-cli "$HUB/tools/bin/"
+# remove first: copying over a signed binary in place keeps macOS's cached signature for the old
+# one, and the new binary is killed (SIGKILL) on its first run
+for b in solidcraft-cli solvecraft-cli; do rm -f "$HUB/tools/bin/$b"; cp "$tmp"/x/*/"$b" "$HUB/tools/bin/"; done
 "$HUB/tools/bin/solidcraft-cli" --version
 
 # Source: checked out at the release tag so its docs/skills match the binary. If you have a fork of
