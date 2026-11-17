@@ -34,6 +34,8 @@ Then check and clean (run on every DXF before CAM or a cutting service):
 - Errors: open contours, near-miss gaps, larger than the table. Fix them in the model, not the DXF.
 - Warnings: small holes, thin webs, skipped text. Decide, then say what you decided in the part README.
 - The `.r12.dxf` has outlines on `OUTSIDE`, holes on `INSIDE`, which is what CAM wants for cut order (inside first) and lead-in side.
+- Marks on a layer named `ETCH` skip the cut checks and pass through on their own `ETCH` layer (CAM marks them or leaves them off).
+- A fit plasma can't hold (a pin slot, a bearing bore): draw it undersize as a finishing allowance and file or route it to size; cut a coupon of that feature first. Worked example: `projects/personal/van/kennel-cabinet` (README, "Plasma").
 - CAM and post-processor: whatever the plans' firmware uses (recorded in `projects/plasma-cutter/decisions.md` #8). Ask before assuming.
 
 ## Safety

@@ -22,6 +22,11 @@ The clean copy (`--out`): R12 (AC1009), one closed POLYLINE per profile, curves 
 0.05 mm (far below the ~1.5 mm kerf; turn on arc fitting in CAM if the controller stutters on short
 segments), outer profiles on layer OUTSIDE and holes on layer INSIDE so CAM can pick cut order and
 lead-in side by layer.
+
+Marks: anything on a layer named ETCH (any case) is a mark, not a cut: centre-punch dots for holes
+too small to plasma (drill them afterwards), or scribed lines. Marks skip the cut checks, must lie on
+a part, and go to the clean copy on their own ETCH layer: set CAM to mark them (low current, or a
+pierce with no motion), or leave the layer off.
 """
 
 from __future__ import annotations
@@ -72,14 +77,16 @@ def min_dist(hole, outline) -> float:
     return min(seg_dist(p, a, b) for p in pts for a, b in segs)
 
 
-def write_r12(loops, open_chains, dst: Path):
+def write_r12(loops, open_chains, dst: Path, etch=()):
     logging.getLogger("ezdxf").setLevel(logging.ERROR)  # R12 has no units header; mm is implied
+    ezdxf.options.write_fixed_meta_data_for_testing = True  # no timestamps: same input, same file
     doc = ezdxf.new("R12")
-    for name, color in (("OUTSIDE", 7), ("INSIDE", 1), ("OPEN", 2)):
+    for name, color in (("OUTSIDE", 7), ("INSIDE", 1), ("OPEN", 2), ("ETCH", 3)):
         doc.layers.add(name, color=color)
     msp = doc.modelspace()
     items = [(("INSIDE" if lp.is_hole else "OUTSIDE"), lp.path) for lp in loops]
     items += [("OPEN", c) for c in open_chains]
+    items += [("ETCH", p) for p in etch]
     for layer, p in items:
         pts = [(v.x, v.y) for v in p.flattening(0.05)]
         if p.is_closed and len(pts) > 1 and math.dist(pts[0], pts[-1]) < 1e-6:
@@ -98,7 +105,8 @@ def main():
     a = ap.parse_args()
 
     by_layer, skipped = dxfloops.read_paths(a.dxf)
-    paths = [p for ps in by_layer.values() for p in ps]
+    etch = [p for name, ps in by_layer.items() if name.upper() == "ETCH" for p in ps]
+    paths = [p for name, ps in by_layer.items() if name.upper() != "ETCH" for p in ps]
     chains = dxfloops.chain(paths)
     open_chains = [c for c in chains if not c.is_closed]
     loops = dxfloops.classify([(c, "") for c in chains if c.is_closed])
@@ -133,20 +141,24 @@ def main():
             web = min_dist(lp.poly, parent.poly)
             if web < t:
                 warns.append(f"web of {web:.2f} mm between the hole {where} and the outline (< {t:g} mm thickness)")
+    for p in etch:
+        x, y = p.start.x, p.start.y
+        if not any(dxfloops.inside((x, y), o.poly) for o in outers):
+            warns.append(f"ETCH mark at ({x:.1f}, {y:.1f}) is not on any part")
     if skipped:
         kinds = sorted(set(skipped))
         warns.append(f"skipped {len(skipped)} entities ({', '.join(kinds)}): explode text/blocks to outlines")
 
     print(f"{a.dxf.name}: {len(outers)} part outline(s), {sum(lp.is_hole for lp in loops)} hole(s), "
-          f"{len(open_chains)} open chain(s); thickness {t:g} mm, table {tw:.0f} x {th:.0f} mm")
+          f"{len(open_chains)} open chain(s), {len(etch)} ETCH mark(s); thickness {t:g} mm, table {tw:.0f} x {th:.0f} mm")
     for e in errors:
         print("  ERROR", e)
     for w in warns:
         print("  WARN ", w)
     print("  INFO  kerf compensation belongs in CAM (about 1.5 mm at 40-45 A); don't offset the drawing")
     if a.out:
-        write_r12(loops, open_chains, a.out)
-        print(f"  wrote {a.out} (R12: OUTSIDE / INSIDE / OPEN layers)")
+        write_r12(loops, open_chains, a.out, etch)
+        print(f"  wrote {a.out} (R12: OUTSIDE / INSIDE / OPEN / ETCH layers)")
     sys.exit(1 if errors else 0)
 
 
