@@ -26,7 +26,7 @@ installed release tag so its docs and skills match the binary.
 
 | Draft | Status | Search done |
 |---|---|---|
-| [view-dxf-fov.md](view-dxf-fov.md): `file.export_view_dxf` rejects a camera without `fov` | **filed 2026-11-07: [#13112](https://github.com/tangency-labs/solidcraft/issues/13112)** | 2026-11-07, no match |
+| [view-dxf-fov.md](view-dxf-fov.md): `file.export_view_dxf` rejects a camera without `fov` | **filed 2026-11-07: [#13112](https://github.com/tangency-labs/solidcraft/issues/13112); fixed (closed 2026-11-10), repro passes on 0.53.0** | 2026-11-07, no match |
 | PETG / ASA as built-in materials | better as a comment on #12982 (user material libraries) | 2026-11-07 |
 
 Not filed yet: `solid.emboss` gets much slower as a body gains features (one 3.5 mm label: 0.6 s on a
